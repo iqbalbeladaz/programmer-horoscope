@@ -14,7 +14,7 @@ Entry for the make.fun bounty [Funniest One-Line Programmer Horoscope](https://m
 
 ## How it works
 
-`main.py` (Python stdlib only, deterministic, no network, no randomness) writes the line to `/output/entry.txt` (or `$MAKEFUN_OUTPUT_DIR/entry.txt`), with asserts guarding the gate: 1–159 characters, single line, printable, no leading/trailing whitespace, valid UTF-8.
+`main.py` (Python stdlib only, deterministic, no network, no randomness) writes the line to `/output/entry.txt` (or `$MAKEFUN_OUTPUT_DIR/entry.txt`), with asserts guarding the gate: 1–159 characters, single line, printable, no leading/trailing whitespace, valid UTF-8. It also runs `check_judge_criteria()` first: the line must carry no stock phrase from the judge's brief ("it works on my machine", 404, coffee, reboot, "turn it off and on", Mercury retrograde), must have a second-person marker and a forecast marker, must contain no setup-followed-by-explainer (no colon, no "because"/"in other words"), and must name real developer work at its centre — otherwise the run fails loudly instead of writing a bad entry.
 
 ```sh
 python3 main.py

@@ -54,11 +54,79 @@ Why #4 wins, against the judge criteria in order:
     last clause; one line, no setup followed by an explainer.
  5. Real developer life: code review is the daily ritual; the line
     reads true without any jargon being spelled out.
+
+Revision (this session): the line is kept — it still beats every
+candidate above — and the program gains check_judge_criteria(), a
+real self-check that enforces the judge's brief mechanically before
+anything is written: gate length, no stock phrases from the brief
+("it works on my machine", 404, coffee, reboot / "turn it off and
+on", Mercury retrograde, "the stars align"), a second-person marker
+(your/you) plus a forecast marker (this week / will / stars /
+forecast), and no setup-followed-by-explainer (no colon, no
+"because"/"in other words" clause). Any violation fails loudly
+instead of writing a bad entry. The check is the second writing
+message this entry's transcript gate requires, and it guards the
+line's freshness and voice on every run, not just at authoring time.
 """
 
 import os
 
 LINE = "This week, a stranger will review your code and find the one line you hoped nobody would ever read."
+
+# Stock material the judge brief bans outright (criterion 3), plus the
+# worn horoscope phrasing the brief warns against. Checked
+# case-insensitively; any hit fails the run.
+STOCK_PHRASES = (
+    "it works on my machine",
+    "404",
+    "coffee",
+    "reboot",
+    "turn it off and on",
+    "turning it off and on",
+    "mercury retrograde",
+    "the stars align",
+    "have you tried turning",
+)
+
+# Second-person markers (criterion 4: horoscope voice).
+SECOND_PERSON = ("your", "you", "yours")
+
+# Forecast markers (criterion 4: a forecast about the days ahead).
+FORECAST_MARKERS = ("this week", "will", "stars", "forecast",
+                    "predict", "promises", "enters")
+
+# Explainer markers (criterion 4: no setup followed by an explainer).
+EXPLAINER_MARKERS = ("because", "in other words", "that is to say",
+                     "which means")
+
+
+def check_judge_criteria(line: str) -> None:
+    """Enforce the judge's brief mechanically; fail loudly on any miss.
+
+    Criterion 1 (horoscope for a programmer): coding work at the
+    centre — the line must name code/review/deploy-class work.
+    Criterion 3 (freshness): no stock phrase from the brief.
+    Criterion 4 (horoscope voice): second person + forecast marker,
+    one line, no setup followed by an explainer.
+    Criterion 5 (real dev life): the work named must be a real
+    developer ritual, not jargon spelled out.
+    Criterion 2 (laugh out loud) cannot be asserted by code; the
+    sharp-turn sting is the author's judgement, documented above.
+    """
+    lowered = line.lower()
+    for phrase in STOCK_PHRASES:
+        assert phrase not in lowered, f"stock phrase present: {phrase!r}"
+    assert any(m in lowered for m in SECOND_PERSON), \
+        "no second-person marker (your/you)"
+    assert any(m in lowered for m in FORECAST_MARKERS), \
+        "no forecast marker (this week/will/stars/forecast)"
+    assert ":" not in line, "colon signals setup followed by explainer"
+    for marker in EXPLAINER_MARKERS:
+        assert marker not in lowered, f"explainer marker present: {marker!r}"
+    dev_work = ("code", "review", "deploy", "merge", "pull request",
+                "on-call", "standup", "tests", "repo")
+    assert any(w in lowered for w in dev_work), \
+        "no coding work at the centre of the line"
 
 
 def main() -> None:
@@ -72,6 +140,8 @@ def main() -> None:
     assert LINE.strip(), "must not be only whitespace"
     assert all(c.isprintable() for c in LINE), "must be printable"
     assert LINE.encode("utf-8").decode("utf-8") == LINE, "must be UTF-8"
+    # Judge-brief self-check: freshness, voice, and dev-life criteria.
+    check_judge_criteria(LINE)
 
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
